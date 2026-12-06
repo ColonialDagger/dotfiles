@@ -15,7 +15,7 @@ services:
 
     volumes:
       - /media/mass-storage/AI/models:/models
-      - /media/mass-storage/AI/models.ini:/config/models.ini:ro
+      - /home/bitwise/.config/ai/models.ini:/config/models.ini:ro
 
     command:
       - --models-preset
@@ -38,14 +38,11 @@ services:
 
     network_mode: host
 
-    user: "${USER_UID}:${USER_GID}"
-
     environment:
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
 
     volumes:
-      #- /media/mass-storage/AI/open-webui:/app/backend/data
-      - /home/bitwise/.local/share/open-webui:/app/backend/data
+      - /opt/open-webui:/app/backend/data
 
     depends_on:
       - llama-server
@@ -63,8 +60,7 @@ services:
       OPEN_TERMINAL_API_KEY: ${OPEN_TERMINAL_API_KEY}
 
     volumes:
-      #- /media/mass-storage/AI/open-terminal/home:/home/user
-      - /home/bitwise/.cache/open-terminal-cache:/home/user
+      - /opt/open-terminal-cache:/home/user
 
     deploy:
       resources:
