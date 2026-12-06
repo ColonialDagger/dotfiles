@@ -16,7 +16,7 @@ services:
       LLAMA_CACHE: /models
 
     volumes:
-      - /media/mass-storage/AI/models:/models
+      - /media/mass-storage/ai-models:/models
       - /home/bitwise/.config/ai/models.ini:/config/models.ini:ro
 
     command:
