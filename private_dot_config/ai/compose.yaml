@@ -42,7 +42,8 @@ services:
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
 
     volumes:
-      - /media/mass-storage/AI/open-webui:/app/backend/data
+      #- /media/mass-storage/AI/open-webui:/app/backend/data
+      - /home/bitwise/.local/share/open-webui:/app/backend/data
 
     depends_on:
       - llama-server
