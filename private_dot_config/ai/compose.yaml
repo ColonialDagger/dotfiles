@@ -45,7 +45,7 @@ services:
 
     volumes:
       #- /opt/open-webui:/app/backend/data
-      -/home/bitwise/.local/share/open-webui:/app/backend/data
+      - /home/bitwise/.local/share/open-webui:/app/backend/data
 
     depends_on:
       - llama-server
