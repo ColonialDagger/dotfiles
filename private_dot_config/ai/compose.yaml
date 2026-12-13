@@ -27,7 +27,7 @@ services:
       - --sleep-idle-seconds
       - "300"
       - --host
-      - 192.168.8.192
+      - 127.0.0.1
       - --port
       - "9931"
 
