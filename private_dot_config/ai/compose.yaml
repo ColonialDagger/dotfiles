@@ -153,17 +153,20 @@ services:
 
       ENABLE_WEB_SEARCH: "true"
 
-      # DDGS engine identifier
       WEB_SEARCH_ENGINE: "duckduckgo"
-
-      # Automatic backend selection
       DDGS_BACKEND: "auto"
 
-      # Search results per request
       WEB_SEARCH_RESULT_COUNT: "5"
 
-      # Web page extraction
       WEB_LOADER_ENGINE: "default"
+
+
+      # ========================================================
+      # CODE INTERPRETER
+      # ========================================================
+
+      ENABLE_CODE_INTERPRETER: "true"
+      CODE_INTERPRETER_ENGINE: "pyodide"
 
 
       # ========================================================
