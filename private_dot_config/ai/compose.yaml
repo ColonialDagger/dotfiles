@@ -1,29 +1,18 @@
 services:
-
-  # ============================================================
-  # LLAMA.CPP SERVER
-  # ============================================================
-
   llama-server:
     image: ghcr.io/ggml-org/llama.cpp:server-vulkan
     container_name: llama-server
     restart: unless-stopped
-
     network_mode: host
-
     devices:
       - /dev/dri:/dev/dri
-
     user: "${USER_UID}:${USER_GID}"
-
     environment:
       MANGOHUD: "0"
       LLAMA_CACHE: /models
-
     volumes:
       - /media/mass-storage/ai-models:/models
       - /home/bitwise/.config/ai/models.ini:/config/models.ini:ro
-
     command:
       - --models-preset
       - /config/models.ini
@@ -36,261 +25,108 @@ services:
       - --port
       - "9931"
       - --api-key
-      - ${LLAMA_API_KEY}
-
+      - ${LLAMA_API_KEY:?Set LLAMA_API_KEY in .env}
     stop_grace_period: 30s
-
-
-  # ============================================================
-  # OPEN WEBUI
-  # ============================================================
 
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: open-webui
     restart: unless-stopped
-
     network_mode: host
-
     user: "${USER_UID}:${USER_GID}"
-
     environment:
-
-      # ========================================================
-      # GENERAL
-      # ========================================================
-
-      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
-
-      # Preserve settings configured through the Admin UI.
-      ENABLE_PERSISTENT_CONFIG: "false"
-
-
-      # ========================================================
-      # LLAMA.CPP CONNECTION
-      # ========================================================
-
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?Set WEBUI_SECRET_KEY in .env}
+      # Infrastructure connections only. Application settings live in config.json.
+      ENABLE_PERSISTENT_CONFIG: "true"
+      ENABLE_API_KEYS: "true"
       ENABLE_OPENAI_API: "true"
-
       OPENAI_API_BASE_URL: "http://127.0.0.1:9931/v1"
-
-      OPENAI_API_KEY: ${LLAMA_API_KEY}
-
+      OPENAI_API_KEY: ${LLAMA_API_KEY:?Set LLAMA_API_KEY in .env}
       ENABLE_OLLAMA_API: "false"
-
-
-      # ========================================================
-      # SUB-AGENTS
-      # ========================================================
-
-      ENABLE_SUBAGENTS: "true"
-
-      SUBAGENTS_BACKGROUND_ENABLED: "true"
-
-      # Recommended settings:
-      #
-      # Models: Fast
-      # Max concurrent: 2
-      # Max background: 1
-      # Max iterations: 8
-      # Max output: 4000
-      #
-      # Configure these remaining settings in:
-      # Settings > Admin > Sub-agents
-      #
-      # Recommended system prompt:
-      #
-      # You are a specialized sub-agent working for a parent
-      # AI assistant.
-      #
-      # Complete the delegated task independently, accurately,
-      # and efficiently.
-      #
-      # GENERAL BEHAVIOR
-      # - Focus exclusively on the assigned task.
-      # - Work independently.
-      # - Prioritize accuracy, efficiency, and clarity.
-      # - Avoid unnecessary reasoning loops.
-      # - Never invent facts, results, or tool outputs.
-      # - Distinguish verified information from assumptions.
-      #
-      # TOOL USAGE
-      # - Use tools when they materially improve results.
-      # - Avoid redundant searches and tool calls.
-      # - Inspect tool outputs before drawing conclusions.
-      # - Stop using tools when sufficient evidence exists.
-      #
-      # TECHNICAL TASKS
-      # - Identify the underlying problem.
-      # - Prefer practical, reproducible solutions.
-      # - Include commands and configuration examples.
-      # - Consider compatibility, performance, and risks.
-      # - Never claim something was tested unless it was.
-      #
-      # RESEARCH TASKS
-      # - Prioritize authoritative sources.
-      # - Verify important technical claims.
-      # - Identify uncertainty and conflicting evidence.
-      # - Include references when available.
-      #
-      # OUTPUT FORMAT
-      # 1. Result: Direct answer or completed task.
-      # 2. Details: Important findings and evidence.
-      # 3. Limitations: Remaining uncertainties, if any.
-      #
-      # EFFICIENCY
-      # - Keep responses concise but complete.
-      # - Avoid unnecessary background information.
-      # - Do not delegate additional tasks.
-      # - Return results as soon as the task is complete.
-      #
-      # The parent assistant will integrate your findings.
-
-
-      # ========================================================
-      # WEB SEARCH
-      # ========================================================
-
-      ENABLE_WEB_SEARCH: "true"
-
-      WEB_SEARCH_ENGINE: "duckduckgo"
-      DDGS_BACKEND: "auto"
-
-      WEB_SEARCH_RESULT_COUNT: "5"
-
-      WEB_LOADER_ENGINE: "default"
-
-
-      # ========================================================
-      # CODE INTERPRETER
-      # ========================================================
-
-      ENABLE_CODE_INTERPRETER: "true"
-      CODE_INTERPRETER_ENGINE: "pyodide"
-
-
-      # ========================================================
-      # DOCUMENT PROCESSING
-      # ========================================================
-
-      # Preserve PDF page boundaries and citations.
-      PDF_LOADER_MODE: "page"
-
-      # PDF image extraction:
-      #
-      # Recommended: Enabled when supported by the selected
-      # document extraction engine.
-      #
-      # Configure in:
-      # Settings > Admin > Documents
-      #
-      # Extracting images does not automatically provide
-      # image understanding to text-only models.
-
-
-      # ========================================================
-      # CODE EXECUTION AND TOOL INTEGRATIONS
-      # ========================================================
-
       ENABLE_TOOL_SERVERS: "true"
-
-      # Open Terminal connection:
-      #
-      # Settings > Admin > Integrations > Open Terminal
-      #
-      # URL: http://127.0.0.1:8000
-      # Authentication: Bearer
-      # API Key: Value of OPEN_TERMINAL_API_KEY
-      #
-      # Working Directory Context: Enabled
-      # User Shell Tools: Automatic
-
-
-      # ========================================================
-      # MODEL CONFIGURATION
-      # ========================================================
-
-      # FAST
-      # Model: GPT-OSS 20B MXFP4
-      #
-      # Web Search: Enabled
-      # Code Interpreter: Enabled
-      # Open Terminal: Enabled
-      # Sub-agents: Enabled
-      # Function Calling: Native
-      # Preferred sub-agent model: Fast
-
-      # NORMAL
-      # Model: Qwen3.5 9B Q5_K_M
-      #
-      # Web Search: Enabled
-      # Code Interpreter: Enabled
-      # Open Terminal: Enabled
-      # Sub-agents: Enabled
-      # Function Calling: Native
-      # Preferred sub-agent model: Fast
-
-      # SMART
-      # Model: Qwen3.5 27B Q4_K_M
-      #
-      # Web Search: Enabled
-      # Code Interpreter: Enabled
-      # Open Terminal: Enabled
-      # Sub-agents: Enabled
-      # Function Calling: Native
-      # Preferred sub-agent model: Fast
-
-      # These per-model capabilities must be configured
-      # through Open WebUI's model editor.
-      #
-      # Hide the additional Bartowski model IDs in Open WebUI
-      # if you only want Fast, Normal, and Smart displayed.
-
-
+      OPEN_WEBUI_API_KEY: ${OPEN_WEBUI_API_KEY:?Set OPEN_WEBUI_API_KEY in .env}
     volumes:
       - /home/bitwise/.local/share/open-webui:/app/backend/data
-
+      - /home/bitwise/.config/ai:/config
     depends_on:
       - llama-server
       - open-terminal
 
+    # Import a previously exported configuration after the API becomes ready.
+    post_start:
+      - command:
+          - python3
+          - -c
+          - |
+            import json, os, pathlib, time, urllib.request, urllib.error
+            path = pathlib.Path('/config/config.json')
+            if not path.is_file():
+                print('Config import: no config.json; skipping', flush=True)
+                raise SystemExit(0)
+            payload = json.loads(path.read_text())
+            if not isinstance(payload, dict) or not isinstance(payload.get('config'), dict):
+                raise SystemExit('Config import: expected {"config": {...}}')
+            # Keep the automation credential mechanism enabled on future boots.
+            payload['config']['auth.enable_api_keys'] = True
+            url = 'http://127.0.0.1:8080/api/v1/configs/import'
+            key = os.environ['OPEN_WEBUI_API_KEY']
+            data = json.dumps(payload).encode()
+            for attempt in range(90):
+                try:
+                    req = urllib.request.Request(url, data=data, method='POST', headers={
+                        'Authorization': 'Bearer ' + key,
+                        'Content-Type': 'application/json'})
+                    with urllib.request.urlopen(req, timeout=10) as response:
+                        print('Config imported: HTTP', response.status, flush=True)
+                    break
+                except (urllib.error.URLError, TimeoutError) as exc:
+                    if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403, 422):
+                        raise SystemExit('Config import rejected: ' + str(exc))
+                    if attempt == 89:
+                        raise SystemExit('Config import failed: ' + str(exc))
+                    time.sleep(2)
 
-  # ============================================================
-  # OPEN TERMINAL
-  # ============================================================
+    # Export while the WebUI API is still running.
+    pre_stop:
+      - command:
+          - python3
+          - -c
+          - |
+            import json, os, pathlib, tempfile, urllib.request
+            url = 'http://127.0.0.1:8080/api/v1/configs/export'
+            req = urllib.request.Request(url, headers={
+                'Authorization': 'Bearer ' + os.environ['OPEN_WEBUI_API_KEY']})
+            with urllib.request.urlopen(req, timeout=20) as response:
+                payload = json.load(response)
+            if not isinstance(payload, dict) or not isinstance(payload.get('config'), dict):
+                raise SystemExit('Config export: unexpected response; old file preserved')
+            dest = pathlib.Path('/config/config.json')
+            fd, tmp = tempfile.mkstemp(prefix='.config.', suffix='.json', dir=dest.parent)
+            try:
+                with os.fdopen(fd, 'w') as f:
+                    json.dump(payload, f, indent=2)
+                    f.write('\n')
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.chmod(tmp, 0o600)
+                os.replace(tmp, dest)
+                print('Config exported to', dest, flush=True)
+            finally:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
+    stop_grace_period: 60s
 
   open-terminal:
     image: ghcr.io/open-webui/open-terminal:latest
     container_name: open-terminal
     restart: unless-stopped
-
     ports:
       - "127.0.0.1:8000:8000"
-
     user: "${USER_UID}:${USER_GID}"
-
     environment:
-
-      OPEN_TERMINAL_API_KEY: ${OPEN_TERMINAL_API_KEY}
-
-      # Interactive terminal
-      OPEN_TERMINAL_ENABLE_TERMINAL: "true"
-
-      # Python notebooks
-      OPEN_TERMINAL_ENABLE_NOTEBOOKS: "true"
-
-      # Provide terminal instructions to the AI
-      OPEN_TERMINAL_ENABLE_SYSTEM_PROMPT: "true"
-
-      # Limit concurrent terminal sessions
-      OPEN_TERMINAL_MAX_SESSIONS: "4"
-
-      # Restrict file browser to home directory
-      OPEN_TERMINAL_FILE_BROWSER_ROOT: "home"
-
+      OPEN_TERMINAL_API_KEY: ${OPEN_TERMINAL_API_KEY:?Set OPEN_TERMINAL_API_KEY in .env}
     volumes:
       - /home/bitwise/.cache/open-terminal-cache:/home/user
-
     deploy:
       resources:
         limits:
