@@ -72,6 +72,13 @@ services:
                 payload = {'config': payload}
             # Keep the automation credential mechanism enabled on future boots.
             payload['config']['auth.enable_api_keys'] = True
+            # MFA settings require a signed-in human admin session.
+            for protected_key in (
+                'auth.mfa.enable',
+                'auth.mfa.allow_oauth_bypass',
+                'auth.mfa.allow_trusted_header_bypass',
+            ):
+                payload['config'].pop(protected_key, None)
             url = 'http://127.0.0.1:8080/api/v1/configs/import'
             key = os.environ['OPEN_WEBUI_API_KEY']
             data = json.dumps(payload).encode()
