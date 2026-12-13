@@ -72,7 +72,7 @@ services:
 
       OPENAI_API_BASE_URL: "http://127.0.0.1:9931/v1"
 
-      OPENAI_API_KEY: "none"
+      OPENAI_API_KEY: "sk_local"
 
       ENABLE_OLLAMA_API: "false"
 
