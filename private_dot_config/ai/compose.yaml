@@ -1,4 +1,9 @@
 services:
+
+  # ============================================================
+  # LLAMA.CPP SERVER
+  # ============================================================
+
   llama-server:
     image: ghcr.io/ggml-org/llama.cpp:server-vulkan
     container_name: llama-server
@@ -33,6 +38,11 @@ services:
 
     stop_grace_period: 30s
 
+
+  # ============================================================
+  # OPEN WEBUI
+  # ============================================================
+
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: open-webui
@@ -43,18 +53,194 @@ services:
     user: "${USER_UID}:${USER_GID}"
 
     environment:
+
+      # ========================================================
+      # GENERAL
+      # ========================================================
+
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
-    
-      # Connect to llama.cpp
+
+      # Preserve settings configured through the Admin UI.
+      ENABLE_PERSISTENT_CONFIG: "true"
+
+
+      # ========================================================
+      # LLAMA.CPP CONNECTION
+      # ========================================================
+
       ENABLE_OPENAI_API: "true"
-      OPENAI_API_BASE_URL: http://127.0.0.1:9931/v1
+
+      OPENAI_API_BASE_URL: "http://127.0.0.1:9931/v1"
+
       OPENAI_API_KEY: "none"
 
-      # Disable unused Ollama connection
       ENABLE_OLLAMA_API: "false"
 
-      # Manage connections through Compose
-      ENABLE_PERSISTENT_CONFIG: "false"
+
+      # ========================================================
+      # SUB-AGENTS
+      # ========================================================
+
+      ENABLE_SUBAGENTS: "true"
+
+      SUBAGENTS_BACKGROUND_ENABLED: "true"
+
+      # Recommended settings:
+      #
+      # Models: Fast
+      # Max concurrent: 2
+      # Max background: 1
+      # Max iterations: 8
+      # Max output: 4000
+      #
+      # Configure these remaining settings in:
+      # Settings > Admin > Sub-agents
+      #
+      # Recommended system prompt:
+      #
+      # You are a specialized sub-agent working for a parent
+      # AI assistant.
+      #
+      # Complete the delegated task independently, accurately,
+      # and efficiently.
+      #
+      # GENERAL BEHAVIOR
+      # - Focus exclusively on the assigned task.
+      # - Work independently.
+      # - Prioritize accuracy, efficiency, and clarity.
+      # - Avoid unnecessary reasoning loops.
+      # - Never invent facts, results, or tool outputs.
+      # - Distinguish verified information from assumptions.
+      #
+      # TOOL USAGE
+      # - Use tools when they materially improve results.
+      # - Avoid redundant searches and tool calls.
+      # - Inspect tool outputs before drawing conclusions.
+      # - Stop using tools when sufficient evidence exists.
+      #
+      # TECHNICAL TASKS
+      # - Identify the underlying problem.
+      # - Prefer practical, reproducible solutions.
+      # - Include commands and configuration examples.
+      # - Consider compatibility, performance, and risks.
+      # - Never claim something was tested unless it was.
+      #
+      # RESEARCH TASKS
+      # - Prioritize authoritative sources.
+      # - Verify important technical claims.
+      # - Identify uncertainty and conflicting evidence.
+      # - Include references when available.
+      #
+      # OUTPUT FORMAT
+      # 1. Result: Direct answer or completed task.
+      # 2. Details: Important findings and evidence.
+      # 3. Limitations: Remaining uncertainties, if any.
+      #
+      # EFFICIENCY
+      # - Keep responses concise but complete.
+      # - Avoid unnecessary background information.
+      # - Do not delegate additional tasks.
+      # - Return results as soon as the task is complete.
+      #
+      # The parent assistant will integrate your findings.
+
+
+      # ========================================================
+      # WEB SEARCH
+      # ========================================================
+
+      ENABLE_WEB_SEARCH: "true"
+
+      # DDGS engine identifier
+      WEB_SEARCH_ENGINE: "duckduckgo"
+
+      # Automatic backend selection
+      DDGS_BACKEND: "auto"
+
+      # Search results per request
+      WEB_SEARCH_RESULT_COUNT: "5"
+
+      # Web page extraction
+      WEB_LOADER_ENGINE: "default"
+
+
+      # ========================================================
+      # DOCUMENT PROCESSING
+      # ========================================================
+
+      # Preserve PDF page boundaries and citations.
+      PDF_LOADER_MODE: "page"
+
+      # PDF image extraction:
+      #
+      # Recommended: Enabled when supported by the selected
+      # document extraction engine.
+      #
+      # Configure in:
+      # Settings > Admin > Documents
+      #
+      # Extracting images does not automatically provide
+      # image understanding to text-only models.
+
+
+      # ========================================================
+      # CODE EXECUTION AND TOOL INTEGRATIONS
+      # ========================================================
+
+      ENABLE_TOOL_SERVERS: "true"
+
+      # Open Terminal connection:
+      #
+      # Settings > Admin > Integrations > Open Terminal
+      #
+      # URL: http://127.0.0.1:8000
+      # Authentication: Bearer
+      # API Key: Value of OPEN_TERMINAL_API_KEY
+      #
+      # Working Directory Context: Enabled
+      # User Shell Tools: Automatic
+
+
+      # ========================================================
+      # MODEL CONFIGURATION
+      # ========================================================
+
+      # FAST
+      # Model: GPT-OSS 20B MXFP4
+      #
+      # Web Search: Enabled
+      # Code Interpreter: Enabled
+      # Open Terminal: Enabled
+      # Sub-agents: Enabled
+      # Function Calling: Native
+      # Preferred sub-agent model: Fast
+
+      # NORMAL
+      # Model: Qwen3.5 9B Q5_K_M
+      #
+      # Web Search: Enabled
+      # Code Interpreter: Enabled
+      # Open Terminal: Enabled
+      # Sub-agents: Enabled
+      # Function Calling: Native
+      # Preferred sub-agent model: Fast
+
+      # SMART
+      # Model: Qwen3.5 27B Q4_K_M
+      #
+      # Web Search: Enabled
+      # Code Interpreter: Enabled
+      # Open Terminal: Enabled
+      # Sub-agents: Enabled
+      # Function Calling: Native
+      # Preferred sub-agent model: Fast
+
+      # These per-model capabilities must be configured
+      # through Open WebUI's model editor.
+      #
+      # Hide the additional Bartowski model IDs in Open WebUI
+      # if you only want Fast, Normal, and Smart displayed.
+
 
     volumes:
       - /home/bitwise/.local/share/open-webui:/app/backend/data
@@ -62,6 +248,11 @@ services:
     depends_on:
       - llama-server
       - open-terminal
+
+
+  # ============================================================
+  # OPEN TERMINAL
+  # ============================================================
 
   open-terminal:
     image: ghcr.io/open-webui/open-terminal:latest
@@ -74,7 +265,23 @@ services:
     user: "${USER_UID}:${USER_GID}"
 
     environment:
+
       OPEN_TERMINAL_API_KEY: ${OPEN_TERMINAL_API_KEY}
+
+      # Interactive terminal
+      OPEN_TERMINAL_ENABLE_TERMINAL: "true"
+
+      # Python notebooks
+      OPEN_TERMINAL_ENABLE_NOTEBOOKS: "true"
+
+      # Provide terminal instructions to the AI
+      OPEN_TERMINAL_ENABLE_SYSTEM_PROMPT: "true"
+
+      # Limit concurrent terminal sessions
+      OPEN_TERMINAL_MAX_SESSIONS: "4"
+
+      # Restrict file browser to home directory
+      OPEN_TERMINAL_FILE_BROWSER_ROOT: "home"
 
     volumes:
       - /home/bitwise/.cache/open-terminal-cache:/home/user
