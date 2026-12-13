@@ -54,7 +54,9 @@ services:
 
     # Import a previously exported configuration after the API becomes ready.
     post_start:
-      - command:
+      - environment:
+          OPEN_WEBUI_API_KEY: ${OPEN_WEBUI_API_KEY:?Set OPEN_WEBUI_API_KEY in .env}
+        command:
           - python3
           - -c
           - |
@@ -88,7 +90,9 @@ services:
 
     # Export while the WebUI API is still running.
     pre_stop:
-      - command:
+      - environment:
+          OPEN_WEBUI_API_KEY: ${OPEN_WEBUI_API_KEY:?Set OPEN_WEBUI_API_KEY in .env}
+        command:
           - python3
           - -c
           - |
@@ -132,3 +136,4 @@ services:
         limits:
           memory: 2G
           cpus: "2.0"
+
