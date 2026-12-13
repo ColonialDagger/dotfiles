@@ -44,6 +44,17 @@ services:
 
     environment:
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+    
+      # Connect to llama.cpp
+      ENABLE_OPENAI_API: "true"
+      OPENAI_API_BASE_URL: http://127.0.0.1:9931/v1
+      OPENAI_API_KEY: "none"
+
+      # Disable unused Ollama connection
+      ENABLE_OLLAMA_API: "false"
+
+      # Manage connections through Compose
+      ENABLE_PERSISTENT_CONFIG: "false"
 
     volumes:
       - /home/bitwise/.local/share/open-webui:/app/backend/data
