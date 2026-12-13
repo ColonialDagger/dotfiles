@@ -66,8 +66,10 @@ services:
                 print('Config import: no config.json; skipping', flush=True)
                 raise SystemExit(0)
             payload = json.loads(path.read_text())
-            if not isinstance(payload, dict) or not isinstance(payload.get('config'), dict):
-                raise SystemExit('Config import: expected {"config": {...}}')
+            if not isinstance(payload, dict) or not payload:
+                raise SystemExit('Config import: expected nonempty JSON object')
+            if not isinstance(payload.get('config'), dict):
+                payload = {'config': payload}
             # Keep the automation credential mechanism enabled on future boots.
             payload['config']['auth.enable_api_keys'] = True
             url = 'http://127.0.0.1:8080/api/v1/configs/import'
@@ -102,8 +104,9 @@ services:
                 'Authorization': 'Bearer ' + os.environ['OPEN_WEBUI_API_KEY']})
             with urllib.request.urlopen(req, timeout=20) as response:
                 payload = json.load(response)
-            if not isinstance(payload, dict) or not isinstance(payload.get('config'), dict):
+            if not isinstance(payload, dict) or not payload:
                 raise SystemExit('Config export: unexpected response; old file preserved')
+            payload = {'config': payload}
             dest = pathlib.Path('/config/config.json')
             fd, tmp = tempfile.mkstemp(prefix='.config.', suffix='.json', dir=dest.parent)
             try:
