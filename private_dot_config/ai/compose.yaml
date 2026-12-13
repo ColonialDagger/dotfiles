@@ -35,6 +35,8 @@ services:
       - 127.0.0.1
       - --port
       - "9931"
+      - --api-key
+      - ${LLAMA_API_KEY}
 
     stop_grace_period: 30s
 
@@ -72,7 +74,7 @@ services:
 
       OPENAI_API_BASE_URL: "http://127.0.0.1:9931/v1"
 
-      OPENAI_API_KEY: "sk_local"
+      OPENAI_API_KEY: ${LLAMA_API_KEY}
 
       ENABLE_OLLAMA_API: "false"
 
