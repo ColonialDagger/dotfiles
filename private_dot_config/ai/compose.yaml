@@ -63,7 +63,7 @@ services:
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
 
       # Preserve settings configured through the Admin UI.
-      ENABLE_PERSISTENT_CONFIG: "true"
+      ENABLE_PERSISTENT_CONFIG: "false"
 
 
       # ========================================================
