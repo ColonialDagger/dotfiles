@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# This script scans documents using the Epson Perfection V19 II scanner.
-# This script requires extra/sane and aur/epsonscan2 for the scanner utility and driver, respectively.
+# Epson Perfection V19 II
+# Requires extra/sane and aur/epsonscan2
 
 SCAN_DIR="$HOME/scans"
 DEVICE="epsonscan2:Perfection V19II:esci2:usb:ES0282:318"
@@ -23,22 +23,18 @@ done
 
 echo "Scanning to: $SCAN_DIR/$filename"
 
-scanimage \
+if scanimage \
     -d "$DEVICE" \
-    #--mode Grayscale \
     --mode Color \
     --resolution 600 \
     --scan-area Manual \
     -l 0 \
     -t 0 \
-    #-x 180 \
-    #-y 256 \
-    --rotate "180 degrees" \
+    --rotate "270 degrees" \
     --format=tiff \
     --output-file="$SCAN_DIR/$filename" \
     --progress
-
-if [[ $? -eq 0 ]]; then
+then
     echo "Scan complete: $filename"
 else
     echo "Scan failed!"
