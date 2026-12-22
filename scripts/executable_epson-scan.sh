@@ -25,13 +25,14 @@ echo "Scanning to: $SCAN_DIR/$filename"
 
 scanimage \
     -d "$DEVICE" \
-    --mode Grayscale \
+    #--mode Grayscale \
+    --mode Color \
     --resolution 600 \
     --scan-area Manual \
     -l 0 \
     -t 0 \
-    -x 180 \
-    -y 256 \
+    #-x 180 \
+    #-y 256 \
     --rotate "180 degrees" \
     --format=tiff \
     --output-file="$SCAN_DIR/$filename" \
