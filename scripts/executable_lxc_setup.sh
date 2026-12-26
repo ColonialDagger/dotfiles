@@ -18,7 +18,7 @@ SETUP_BITWISE_USER=true
 INSTALL_FASTFETCH=true
 
 extra_packages=(
-    btop htop sudo nvtop fzf ncdu curl vim magic-wormhole cron nala tealdeer net-tools
+    btop htop sudo nvtop fzf ncdu curl vim magic-wormhole cron nala tealdeer net-tools unattended-upgrades
 )
 
 # --- SINGLE PASSWORD FOR ROOT + BITWISE (with confirmation loop) ---
